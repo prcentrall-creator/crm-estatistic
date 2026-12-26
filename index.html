@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3567a8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CRM Estatistic">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM Estatistic</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { color-scheme: light dark;
+    --bg: light-dark(#eef3fa, #111823); --card: light-dark(#fff, #1b2533); --ink: light-dark(#1f2d3d, #e6edf6);
+    --muted: light-dark(#66768a, #93a3b8); --line: light-dark(#dde5ef, #2a3647); --brand: light-dark(#3567a8, #6d9ee0);
+    --soft: light-dark(#e3ecf8, #1f3250); --hot: #d9534f; --warm: #e39b2d; --cold: #3f8fd2; --ok: #1e9e68; --wa: #1fa855; }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input, select, textarea { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; font-size: 16px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  button { min-height: 44px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 16px; cursor: pointer; font-weight: 500; }
+  button.pri { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  button.wa { background: var(--wa); border-color: var(--wa); color: #fff; font-weight: 600; }
+  button.perigo { color: var(--hot); }
+  a.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; padding: 10px 16px; font-weight: 600; text-decoration: none; }
+  a.btn.wa { background: var(--wa); color: #fff; } a.btn.tel { background: var(--soft); color: var(--brand); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 18px; margin: 0; color: var(--brand); display: flex; align-items: center; gap: 7px; flex: 1; }
+  header h1 svg { width: 22px; height: 22px; }
+  header .sync { font-size: 12px; color: var(--muted); }
+  main { padding: 14px 14px calc(env(safe-area-inset-bottom) + 92px); max-width: 720px; margin: 0 auto; }
+  nav.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); }
+  nav.abas button { border: 0; border-radius: 0; background: none; display: grid; justify-items: center; gap: 2px; font-size: 12px; color: var(--muted); padding: 8px 0 10px; min-height: 56px; }
+  nav.abas button svg { width: 22px; height: 22px; }
+  nav.abas button.on { color: var(--brand); font-weight: 600; }
+  .fab { position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 72px); z-index: 7; width: 56px; height: 56px; border-radius: 50%; font-size: 28px; padding: 0; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+  h2 { font-size: 15px; margin: 18px 4px 8px; display: flex; justify-content: space-between; }
+  h2 small { color: var(--muted); font-weight: 500; }
+  .ola { font-size: 24px; font-weight: 700; margin: 4px 4px 2px; line-height: 1.15; }
+  .ola em { font-style: normal; color: var(--brand); }
+  .sub { color: var(--muted); margin: 0 4px 12px; font-size: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .kpi span { font-size: 12px; color: var(--muted); display: block; }
+  .kpi b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .kpi.alerta b { color: var(--hot); }
+  .lista { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .it { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .it:first-child { border-top: 0; }
+  .it .txt { flex: 1; cursor: pointer; }
+  .it .txt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it .txt span { font-size: 13px; color: var(--muted); }
+  .it .wa-mini { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+  .barra-temp { width: 4px; align-self: stretch; border-radius: 4px; background: var(--line); flex: none; }
+  .barra-temp.quente { background: var(--hot); } .barra-temp.morno { background: var(--warm); } .barra-temp.frio { background: var(--cold); }
+  .late { color: var(--hot) !important; font-weight: 600; }
+  .vazio { color: var(--muted); text-align: center; padding: 22px 12px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
+  .chips button { flex: none; min-height: 38px; padding: 6px 14px; border-radius: 99px; font-size: 14px; scroll-snap-align: start; }
+  .chips button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; background: var(--soft); color: var(--brand); font-weight: 600; margin-left: 6px; vertical-align: 1px; }
+  .tag.quente { background: color-mix(in srgb, var(--hot) 15%, transparent); color: var(--hot); }
+  .tag.morno { background: color-mix(in srgb, var(--warm) 18%, transparent); color: var(--warm); }
+  .tag.frio { background: color-mix(in srgb, var(--cold) 15%, transparent); color: var(--cold); }
+  .busca { margin-bottom: 10px; }
+  dialog { border: 0; padding: 0; background: var(--card); color: var(--ink); width: 100%; max-width: 720px; max-height: 92dvh; margin: auto auto 0; border-radius: 20px 20px 0 0; }
+  dialog::backdrop { background: rgba(10,20,35,.45); }
+  .folha { padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); display: grid; gap: 10px; }
+  .folha h3 { margin: 0; font-size: 20px; }
+  .folha .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .folha .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .folha .acoes > * { flex: 1 1 140px; }
+  .hist { font-size: 13px; border-top: 1px solid var(--line); padding-top: 8px; max-height: 30dvh; overflow: auto; }
+  .hist div { padding: 5px 0; border-bottom: 1px dashed var(--line); }
+  .hist em { font-style: normal; color: var(--muted); }
+  .bolha { background: color-mix(in srgb, var(--wa) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--wa) 35%, var(--line)); border-radius: 14px 14px 4px 14px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .erro { color: var(--hot); font-size: 14px; min-height: 1em; }
+  .login { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+  .login form { width: 100%; max-width: 360px; display: grid; gap: 12px; }
+  .login h1 { color: var(--brand); margin: 0 0 4px; font-size: 28px; }
+  .dia { font-size: 13px; color: var(--muted); margin: 14px 4px 6px; text-transform: capitalize; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: sobe .18s ease-out; } @keyframes sobe { from { transform: translateY(30px); opacity: .5; } } }
+</style>
+</head>
+<body>
+<section class="login" id="tela-login" hidden>
+  <form id="f-login">
+    <h1>CRM Estatistic</h1>
+    <p class="muted">Entre com o e-mail e a senha do seu usuário do Supabase.</p>
+    <input id="l-email" type="email" autocomplete="username" placeholder="E-mail" required>
+    <input id="l-senha" type="password" autocomplete="current-password" placeholder="Senha" required>
+    <div class="erro" id="l-erro"></div>
+    <button class="pri" type="submit">Entrar</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>CRM Estatistic</h1>
+    <span class="sync" id="sync"></span>
+    <button id="recarregar" aria-label="Atualizar" style="min-height:40px;padding:6px 10px">↻</button>
+  </header>
+  <main>
+    <section data-tela="hoje">
+      <div class="ola" id="ola"></div>
+      <p class="sub" id="resumo"></p>
+      <div class="kpis" id="kpis"></div>
+      <h2>Tarefas de hoje <small id="n-tarefas"></small></h2>
+      <div class="lista" id="tarefas"></div>
+      <h2>Leads novos para chamar <small id="n-novos"></small></h2>
+      <div class="lista" id="novos"></div>
+    </section>
+    <section data-tela="funil" hidden>
+      <input class="busca" id="busca" type="search" placeholder="Buscar nome, telefone, interesse…" aria-label="Buscar">
+      <div class="chips" id="chips"></div>
+      <div class="lista" id="lista-funil"></div>
+    </section>
+    <section data-tela="agenda" hidden>
+      <div id="agenda"></div>
+    </section>
+    <section data-tela="mais" hidden>
+      <h2>Conta</h2>
+      <div class="lista"><div class="it"><div class="txt"><b id="conta-email"></b><span>Os dados ficam no seu Supabase e sincronizam com o CRM do computador a cada 5 minutos.</span></div></div></div>
+      <h2>Modelos de mensagem</h2>
+      <div class="lista" id="lista-modelos"></div>
+      <p class="muted" style="margin:8px 4px">Use {primeiro_nome} e {interesse} no texto. Os modelos ficam neste celular.</p>
+      <div style="display:grid;gap:8px;margin-top:8px">
+        <input id="m-titulo" placeholder="Nome do modelo (ex.: Lançamento)">
+        <textarea id="m-texto" rows="3" placeholder="Oi, {primeiro_nome}! …"></textarea>
+        <button id="m-salvar">Salvar modelo</button>
+        <button class="perigo" id="sair">Sair da conta</button>
+      </div>
+    </section>
+  </main>
+  <button class="pri fab" id="novo" aria-label="Novo contato">+</button>
+  <nav class="abas">
+    <button data-aba="hoje" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Hoje</button>
+    <button data-aba="funil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Funil</button>
+    <button data-aba="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Agenda</button>
+    <button data-aba="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</button>
+  </nav>
+</div>
+
+<dialog id="dlg"><div class="folha" id="folha"></div></dialog>
+
+<script src="config.js"></script>
+<script>
+{
+"use strict";
+const CFG = window.CRM_CONFIG || {};
+const ETAPAS = ["novo", "em_contato", "qualificado", "visita", "proposta", "ganho", "perdido"];
+const LABEL = { novo: "Novo", em_contato: "Em contato", qualificado: "Qualificado", visita: "Visita/Reunião", proposta: "Proposta", ganho: "Ganho", perdido: "Perdido" };
+const ORIGEM = { meta_form: "Formulário Meta", whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook", site: "Site", indicacao: "Indicação", manual: "Cadastro manual" };
+const MODELOS_PADRAO = [
+  { id: "primeiro_contato", titulo: "Primeiro contato", texto: "Oi, {primeiro_nome}! Tudo bem? Vi que você se interessou{interesse_frase}. Posso te mandar mais detalhes por aqui?" },
+  { id: "retomar", titulo: "Retomar contato", texto: "Oi, {primeiro_nome}! Passando para saber se ainda faz sentido conversarmos{interesse_frase}. Se preferir, me diga um horário bom para você." },
+  { id: "confirmar_visita", titulo: "Confirmar visita/reunião", texto: "Oi, {primeiro_nome}! Confirmando nosso horário. Fica bom para você?" }];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+};
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const dataBR = iso => iso ? iso.slice(0, 10).split("-").reverse().slice(0, 2).join("/") : "";
+const moeda = v => v == null ? "—" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const tel = t => t && t.length > 8 ? "+" + t.slice(0, 2) + " " + t.slice(2, 4) + " " + t.slice(4) : (t || "");
+const normTel = t => { let d = String(t || "").replace(/\D/g, "").replace(/^0+/, ""); if (d.length === 10 || d.length === 11) d = "55" + d; return d; };
+const tagTemp = c => c.temperatura ? el("span", { class: "tag " + c.temperatura }, c.temperatura) : null;
+
+// ---------- sessão (Supabase Auth, sem biblioteca)
+let SESSAO = store.get("crm.sessao", null);
+async function auth(grant, body) {
+  const r = await fetch(`${CFG.url}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: CFG.anonKey, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || "Não foi possível entrar.");
+  SESSAO = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in - 60) * 1000, email: j.user && j.user.email };
+  store.set("crm.sessao", SESSAO);
+}
+async function token() {
+  if (!SESSAO) throw new Error("sem sessão");
+  if (Date.now() > SESSAO.expires_at) await auth("refresh_token", { refresh_token: SESSAO.refresh_token });
+  return SESSAO.access_token;
+}
+async function db(metodo, caminho, corpo) {
+  const h = { apikey: CFG.anonKey, Authorization: "Bearer " + await token(), "Content-Type": "application/json" };
+  if (metodo !== "GET") h.Prefer = "return=representation";
+  let r;
+  try { r = await fetch(`${CFG.url}/rest/v1/${caminho}`, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined }); }
+  catch { throw new Error("Sem conexão. Confira a internet e tente de novo."); }
+  if (r.status === 401) { sair(); throw new Error("Sessão expirada. Entre de novo."); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || "Erro " + r.status);
+  return j;
+}
+function sair() { SESSAO = null; store.set("crm.sessao", null); $("#app").hidden = true; $("#tela-login").hidden = false; }
+
+// ---------- dados
+let CONTATOS = [], ABA = store.get("crm.aba", "hoje"), FILTRO = "novo";
+async function carregar() {
+  $("#sync").textContent = "atualizando…";
+  try {
+    CONTATOS = await db("GET", "crm_contatos?select=*&excluido=is.false&order=atualizado_em.desc&limit=2000");
+    store.set("crm.cache", CONTATOS);
+    $("#sync").textContent = "agora";
+  } catch (e) {
+    CONTATOS = store.get("crm.cache", []);
+    $("#sync").textContent = "offline";
+    if (!/sessão/i.test(e.message)) toast(e.message);
+  }
+  desenhar();
+}
+const atrasado = c => c.proximo_passo_em && c.proximo_passo_em < hojeISO() && !["ganho", "perdido"].includes(c.etapa) && !c.nao_contatar;
+async function salvar(c, campos, hist) {
+  const agora = new Date().toISOString();
+  const [novo] = await db("PATCH", `crm_contatos?uid=eq.${c.uid}`, { ...campos, atualizado_em: agora });
+  if (hist) await historico(c.uid, hist.tipo, hist.detalhe);
+  Object.assign(c, novo);
+  return c;
+}
+const historico = (uid, tipo, detalhe) => db("POST", "crm_historico", { uid: crypto.randomUUID(), contato_uid: uid, tipo, detalhe: String(detalhe).slice(0, 2000), agente: "celular" });
+
+// ---------- telas
+function trocarAba(a) {
+  ABA = a; store.set("crm.aba", a);
+  $$("nav.abas button").forEach(b => b.classList.toggle("on", b.dataset.aba === a));
+  $$("[data-tela]").forEach(s => s.hidden = s.dataset.tela !== a);
+  $("#novo").hidden = a === "mais";
+  window.scrollTo(0, 0);
+}
+function botaoWA(c) {
+  if (!c.telefone || c.nao_contatar) return null;
+  return el("button", { class: "wa wa-mini", onclick: e => { e.stopPropagation(); abrirWA(c); } }, "💬 Chamar");
+}
+function item(c, sub, subClasse) {
+  return el("div", { class: "it" }, el("div", { class: "barra-temp " + (c.temperatura || "") }),
+    el("div", { class: "txt", onclick: () => abrirFicha(c), role: "button", tabindex: "0" }, el("b", {}, c.nome || "(sem nome)", tagTemp(c)), el("span", { class: subClasse || "" }, sub)),
+    botaoWA(c));
+}
+function desenhar() {
+  const h = new Date().getHours();
+  $("#ola").replaceChildren(h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite", ", ", el("em", {}, "vamos vender?"));
+  const hoje = hojeISO(), ativos = CONTATOS.filter(c => !c.nao_contatar && !["ganho", "perdido"].includes(c.etapa));
+  const tarefas = ativos.filter(c => c.proximo_passo && c.proximo_passo_em && c.proximo_passo_em <= hoje).sort((a, b) => a.proximo_passo_em.localeCompare(b.proximo_passo_em));
+  const novos = ativos.filter(c => c.etapa === "novo").sort((a, b) => b.criado_em.localeCompare(a.criado_em));
+  const mes = new Date(); mes.setDate(1);
+  const vendas = CONTATOS.filter(c => c.etapa === "ganho" && new Date(c.atualizado_em) >= mes);
+  $("#resumo").textContent = `${tarefas.length} tarefa(s) para hoje · ${novos.length} lead(s) novo(s) esperando.`;
+  const k = $("#kpis"); k.replaceChildren(
+    el("div", { class: "kpi" }, el("span", {}, "Leads novos"), el("b", {}, novos.length)),
+    el("div", { class: "kpi" + (tarefas.some(atrasado) ? " alerta" : "") }, el("span", {}, "Atrasadas"), el("b", {}, tarefas.filter(atrasado).length)),
+    el("div", { class: "kpi" }, el("span", {}, "Vendas no mês"), el("b", {}, vendas.length)));
+  $("#n-tarefas").textContent = tarefas.length ? tarefas.length + " por fazer" : "";
+  $("#tarefas").replaceChildren(...(tarefas.length ? tarefas.map(c => item(c, (atrasado(c) ? "Atrasada desde " + dataBR(c.proximo_passo_em) : "Hoje") + " · " + c.proximo_passo, atrasado(c) ? "late" : "")) : [el("div", { class: "vazio" }, "Nada pendente para hoje. 🎉")]));
+  $("#n-novos").textContent = novos.length ? novos.length + " esperando" : "";
+  $("#novos").replaceChildren(...(novos.length ? novos.slice(0, 40).map(c => {
+    const horas = Math.round((Date.now() - new Date(c.criado_em)) / 36e5);
+    return item(c, [ORIGEM[c.origem] || c.origem, c.campaign_name, horas < 1 ? "chegou agora" : horas < 24 ? `há ${horas}h` : `há ${Math.floor(horas / 24)} dia(s)`].filter(Boolean).join(" · "), horas >= 24 ? "late" : "");
+  }) : [el("div", { class: "vazio" }, "Nenhum lead novo esperando.")]));
+  // funil
+  const busca = $("#busca").value.trim().toLowerCase(), dig = busca.replace(/\D/g, "");
+  const filtrados = CONTATOS.filter(c => !busca || [c.nome, c.email, c.interesse].some(x => (x || "").toLowerCase().includes(busca)) || (dig && c.telefone.includes(dig)));
+  $("#chips").replaceChildren(...ETAPAS.map(e => el("button", { class: e === FILTRO ? "on" : "", onclick: () => { FILTRO = e; desenhar(); } }, `${LABEL[e]} ${filtrados.filter(c => c.etapa === e).length}`)));
+  const daEtapa = filtrados.filter(c => c.etapa === FILTRO);
+  $("#lista-funil").replaceChildren(...(daEtapa.length ? daEtapa.map(c => item(c, [ORIGEM[c.origem] || c.origem, c.interesse && c.interesse.slice(0, 50), c.valor ? moeda(c.valor) : null].filter(Boolean).join(" · "))) : [el("div", { class: "vazio" }, "Ninguém nesta etapa.")]));
+  // agenda
+  const lim = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const ag = ativos.filter(c => c.proximo_passo_em && c.proximo_passo_em >= hoje && c.proximo_passo_em <= lim).sort((a, b) => a.proximo_passo_em.localeCompare(b.proximo_passo_em));
+  const box = $("#agenda"); box.replaceChildren();
+  if (!ag.length) box.append(el("div", { class: "vazio" }, "Nenhuma visita ou próximo passo marcado."));
+  let dia = null, lista = null;
+  for (const c of ag) {
+    if (c.proximo_passo_em !== dia) {
+      dia = c.proximo_passo_em;
+      box.append(el("div", { class: "dia" }, dia === hoje ? "Hoje" : new Date(dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })));
+      lista = el("div", { class: "lista" }); box.append(lista);
+    }
+    lista.append(item(c, (c.etapa === "visita" ? "🏠 " : "") + c.proximo_passo + " · " + LABEL[c.etapa]));
+  }
+  // modelos
+  $("#lista-modelos").replaceChildren(...modelos().map(m => el("div", { class: "it" }, el("div", { class: "txt" }, el("b", {}, m.titulo), el("span", {}, m.texto)),
+    m.id.startsWith("meu_") ? el("button", { class: "perigo", onclick: () => { store.set("crm.modelos", modelos().filter(x => x.id !== m.id)); desenhar(); } }, "Apagar") : null)));
+  $("#conta-email").textContent = SESSAO && SESSAO.email || "";
+}
+
+// ---------- WhatsApp
+const modelos = () => [...MODELOS_PADRAO, ...store.get("crm.modelos", [])];
+function render(texto, c) {
+  const nome = (c.nome || "").startsWith("(") ? "" : (c.nome || "").trim();
+  const primeiro = nome ? nome.split(/\s+/)[0].replace(/^./, x => x.toUpperCase()) : "";
+  const int = (c.interesse || "").trim();
+  const frase = int && !int.includes(":") && int.length <= 60 ? " em " + int : "";
+  return texto.replaceAll("{primeiro_nome}", primeiro).replaceAll("{nome}", nome).replaceAll("{interesse}", int).replaceAll("{interesse_frase}", frase).replace("Oi, !", "Oi!").replace(/[ \t]+/g, " ").trim();
+}
+function abrirWA(c) {
+  const sel = el("select", { "aria-label": "Modelo" }, modelos().map(m => el("option", { value: m.id }, m.titulo)));
+  sel.value = c.etapa === "novo" ? "primeiro_contato" : c.etapa === "visita" ? "confirmar_visita" : "retomar";
+  const txt = el("textarea", { class: "bolha", rows: 5, maxlength: 1000, "aria-label": "Mensagem" });
+  const preencher = () => { txt.value = render((modelos().find(m => m.id === sel.value) || MODELOS_PADRAO[0]).texto, c); };
+  sel.addEventListener("change", preencher); preencher();
+  const link = el("a", { class: "btn wa", href: "#", target: "_blank", rel: "noopener noreferrer" }, "Abrir no WhatsApp");
+  link.addEventListener("click", async () => {
+    link.href = `https://wa.me/${c.telefone}?text=${encodeURIComponent(txt.value)}`;
+    try {
+      const campos = c.etapa === "novo" ? { etapa: "em_contato" } : {};
+      await salvar(c, campos, { tipo: "whatsapp", detalhe: "Aberto no WhatsApp pelo celular: " + txt.value.slice(0, 300) });
+      if (campos.etapa) await historico(c.uid, "etapa", "Novo → Em contato");
+      desenhar();
+    } catch (e) { toast(e.message); }
+    setTimeout(() => $("#dlg").close(), 300);
+  });
+  folha(el("h3", {}, "💬 Chamar ", c.nome || "contato"), el("div", { class: "muted" }, tel(c.telefone)), sel, txt,
+    el("div", { class: "muted" }, "Abre o seu WhatsApp com a mensagem pronta: é só apertar enviar."),
+    el("div", { class: "acoes" }, el("button", { onclick: () => $("#dlg").close() }, "Cancelar"), link));
+}
+
+// ---------- ficha
+async function abrirFicha(c) {
+  const erro = el("div", { class: "erro" });
+  const etapa = el("select", { "aria-label": "Etapa" }, ETAPAS.map(e => el("option", { value: e }, LABEL[e]))); etapa.value = c.etapa;
+  const temp = el("select", { "aria-label": "Temperatura" }, ["", "quente", "morno", "frio"].map(t => el("option", { value: t }, t || "Temperatura…"))); temp.value = c.temperatura || "";
+  const passo = el("input", { placeholder: "Próximo passo (ex.: visita no apto 302)", value: c.proximo_passo || "" });
+  const quando = el("input", { type: "date", value: c.proximo_passo_em || "", "aria-label": "Data do próximo passo" });
+  const nota = el("textarea", { rows: 2, placeholder: "Nova nota (sem CPF, documentos ou conversa inteira)" });
+  const hist = el("div", { class: "hist" }, el("div", { class: "muted" }, "Carregando histórico…"));
+  const ok = async (fn) => { erro.textContent = ""; try { await fn(); desenhar(); abrirFicha(c); } catch (e) { erro.textContent = e.message; } };
+  etapa.addEventListener("change", () => ok(async () => {
+    const campos = { etapa: etapa.value }; let det = `${LABEL[c.etapa]} → ${LABEL[etapa.value]}`;
+    if (etapa.value === "perdido") { const m = await perguntar("Por que perdeu?", "preço, localização, sumiu, comprou com outro…"); if (!m) { etapa.value = c.etapa; return; } campos.motivo_perda = m; det += " · motivo: " + m; }
+    if (etapa.value === "ganho") { const v = await perguntar("Valor da venda em R$", "ex.: 450000", c.valor || "", "decimal"); if (v === null) { etapa.value = c.etapa; return; } if (v) { campos.valor = parseFloat(v.replace(/\./g, "").replace(",", ".")); det += " · valor: " + campos.valor; } }
+    if (["ganho", "perdido"].includes(etapa.value)) Object.assign(campos, { proximo_passo: null, proximo_passo_em: null });
+    await salvar(c, campos, { tipo: "etapa", detalhe: det });
+  }));
+  temp.addEventListener("change", () => temp.value && ok(() => salvar(c, { temperatura: temp.value }, { tipo: "temperatura", detalhe: `${c.temperatura || "-"} → ${temp.value}` })));
+  folha(
+    el("h3", {}, c.nome || "(sem nome)", tagTemp(c)),
+    el("div", { class: "muted" }, [tel(c.telefone), c.email, ORIGEM[c.origem] || c.origem, c.campaign_name && "campanha: " + c.campaign_name].filter(Boolean).join(" · ")),
+    c.interesse ? el("div", {}, "Interesse: " + c.interesse) : null,
+    c.motivo_perda ? el("div", {}, "Motivo da perda: " + c.motivo_perda) : null,
+    c.nao_contatar ? el("div", { class: "erro" }, "Pediu para não receber mensagens.") : null,
+    c.telefone && !c.nao_contatar ? el("div", { class: "acoes" }, el("button", { class: "wa", onclick: () => abrirWA(c) }, "💬 WhatsApp"), el("a", { class: "btn tel", href: "tel:+" + c.telefone }, "📞 Ligar")) : null,
+    el("div", { class: "linha" }, etapa, temp),
+    el("div", { class: "linha" }, passo, quando),
+    el("div", { class: "acoes" },
+      el("button", { onclick: () => ok(() => salvar(c, { proximo_passo: null, proximo_passo_em: null }, { tipo: "tarefa", detalhe: "tarefa concluída" })) }, "Concluir tarefa"),
+      el("button", { class: "pri", onclick: () => ok(() => salvar(c, { proximo_passo: passo.value || null, proximo_passo_em: quando.value || null }, { tipo: "tarefa", detalhe: `${passo.value} (${quando.value ? dataBR(quando.value) : "sem data"})` })) }, "Salvar passo")),
+    nota,
+    el("button", { onclick: () => nota.value.trim() && ok(() => salvar(c, {}, { tipo: "nota", detalhe: nota.value.trim() })) }, "Adicionar nota"),
+    erro, hist,
+    el("div", { class: "acoes" },
+      !c.nao_contatar ? el("button", { onclick: async () => { if (await confirmar("Marcar que este contato pediu para não receber mensagens?")) ok(() => salvar(c, { nao_contatar: true, proximo_passo: null, proximo_passo_em: null }, { tipo: "opt-out", detalhe: "Pediu para não receber mensagens" })); } }, "Não contatar") : null,
+      el("button", { class: "perigo", onclick: async () => { if (await confirmar("Excluir este contato e todo o histórico? Não tem volta.")) { try { await salvar(c, { excluido: true }); CONTATOS = CONTATOS.filter(x => x.uid !== c.uid); $("#dlg").close(); desenhar(); } catch (e) { erro.textContent = e.message; } } } }, "Excluir"),
+      el("button", { onclick: () => $("#dlg").close() }, "Fechar")));
+  try {
+    const hs = await db("GET", `crm_historico?select=quando,tipo,detalhe,agente&contato_uid=eq.${c.uid}&order=quando.desc&limit=100`);
+    hist.replaceChildren(...(hs.length ? hs.map(h => el("div", {}, el("em", {}, new Date(h.quando).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) + " · " + h.tipo + (h.agente ? " · " + h.agente : "") + " — "), h.detalhe)) : [el("div", { class: "muted" }, "Sem histórico ainda.")]));
+  } catch { hist.replaceChildren(el("div", { class: "muted" }, "Histórico indisponível sem internet.")); }
+}
+
+function novoContato() {
+  const f = { nome: el("input", { placeholder: "Nome", autocomplete: "off" }), telefone: el("input", { placeholder: "Telefone / WhatsApp com DDD", inputmode: "tel", autocomplete: "off" }),
+    interesse: el("input", { placeholder: "Interesse (imóvel, bairro, faixa de preço…)" }),
+    origem: el("select", { "aria-label": "Origem" }, Object.entries(ORIGEM).map(([k, v]) => el("option", { value: k }, v))),
+    temperatura: el("select", { "aria-label": "Temperatura" }, ["", "quente", "morno", "frio"].map(t => el("option", { value: t }, t || "Temperatura…"))) };
+  f.origem.value = "whatsapp";
+  const erro = el("div", { class: "erro" });
+  const salvarBtn = el("button", { class: "pri", onclick: async () => {
+    erro.textContent = "";
+    const telefone = normTel(f.telefone.value), nome = f.nome.value.trim();
+    if (!nome && !telefone) { erro.textContent = "Informe pelo menos nome ou telefone."; return; }
+    const existe = telefone && CONTATOS.find(c => c.telefone === telefone);
+    if (existe) { erro.textContent = ""; toast("Esse telefone já está no CRM: abrindo a ficha."); abrirFicha(existe); return; }
+    salvarBtn.disabled = true;
+    try {
+      const agora = new Date().toISOString();
+      const [c] = await db("POST", "crm_contatos", { uid: crypto.randomUUID(), nome, telefone, interesse: f.interesse.value.trim(), origem: f.origem.value, temperatura: f.temperatura.value || null, etapa: "novo", criado_em: agora, atualizado_em: agora });
+      await historico(c.uid, "criado", "Origem: " + c.origem + " (celular)");
+      CONTATOS.unshift(c); desenhar();
+      if (c.telefone) abrirWA(c); else $("#dlg").close();
+    } catch (e) { erro.textContent = e.message; salvarBtn.disabled = false; }
+  } }, "Salvar e chamar no WhatsApp");
+  folha(el("h3", {}, "Novo contato"), f.nome, f.telefone, f.interesse, el("div", { class: "linha" }, f.origem, f.temperatura), erro,
+    el("div", { class: "acoes" }, el("button", { onclick: () => $("#dlg").close() }, "Cancelar"), salvarBtn));
+}
+
+// ---------- folha, diálogos e aviso
+function folha(...kids) { $("#folha").replaceChildren(...kids.filter(Boolean)); if (!$("#dlg").open) $("#dlg").showModal(); }
+function perguntar(titulo, dica, valor = "", modo = "text") {
+  return new Promise(res => {
+    const anterior = [...$("#folha").childNodes];
+    const inp = el("input", { placeholder: dica, value: valor, inputmode: modo });
+    const fim = v => { $("#folha").replaceChildren(...anterior); res(v); };
+    $("#folha").replaceChildren(el("h3", {}, titulo), inp, el("div", { class: "acoes" }, el("button", { onclick: () => fim(null) }, "Cancelar"), el("button", { class: "pri", onclick: () => fim(inp.value.trim()) }, "OK")));
+    inp.focus();
+  });
+}
+function confirmar(texto) {
+  return new Promise(res => {
+    const anterior = [...$("#folha").childNodes];
+    const fim = v => { $("#folha").replaceChildren(...anterior); res(v); };
+    $("#folha").replaceChildren(el("h3", {}, texto), el("div", { class: "acoes" }, el("button", { onclick: () => fim(false) }, "Não"), el("button", { class: "pri", onclick: () => fim(true) }, "Sim")));
+  });
+}
+let tTimer;
+function toast(msg) {
+  let t = $("#toast");
+  if (!t) { t = el("div", { id: "toast", role: "status", style: "position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 140px);z-index:9;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;text-align:center" }); document.body.append(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => t.hidden = true, 3500);
+}
+
+// ---------- início
+$$("nav.abas button").forEach(b => b.addEventListener("click", () => trocarAba(b.dataset.aba)));
+$("#novo").addEventListener("click", novoContato);
+$("#recarregar").addEventListener("click", carregar);
+$("#busca").addEventListener("input", desenhar);
+$("#sair").addEventListener("click", sair);
+$("#m-salvar").addEventListener("click", () => {
+  const t = $("#m-titulo").value.trim(), x = $("#m-texto").value.trim();
+  if (!t || !x) return toast("Dê um nome e um texto ao modelo.");
+  store.set("crm.modelos", [...store.get("crm.modelos", []), { id: "meu_" + Date.now(), titulo: t, texto: x }]);
+  $("#m-titulo").value = $("#m-texto").value = ""; desenhar(); toast("Modelo salvo.");
+});
+$("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) $("#dlg").close(); });
+$("#f-login").addEventListener("submit", async e => {
+  e.preventDefault(); $("#l-erro").textContent = "";
+  try { await auth("password", { email: $("#l-email").value.trim(), password: $("#l-senha").value }); $("#l-senha").value = ""; iniciar(); }
+  catch (err) { $("#l-erro").textContent = /invalid/i.test(err.message) ? "E-mail ou senha incorretos." : err.message; }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && SESSAO) carregar(); });
+function iniciar() { $("#tela-login").hidden = true; $("#app").hidden = false; trocarAba(ABA); carregar(); }
+if (!CFG.url || !CFG.anonKey) document.body.replaceChildren(el("p", { style: "padding:24px" }, "App sem configuração: rode o configurador do CRM no computador."));
+else if (SESSAO) iniciar(); else { $("#tela-login").hidden = false; }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
